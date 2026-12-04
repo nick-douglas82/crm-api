@@ -64,6 +64,11 @@ describe('GET /api/me', () => {
 
     const testAuth = betterAuth({
       ...authContext.options,
+      session: {
+        cookieCache: {
+          enabled: true,
+        },
+      },
       plugins: [testUtils()],
     })
 
@@ -83,9 +88,9 @@ describe('GET /api/me', () => {
         userId: user.id,
       })
 
-      const sessionResponse = await exports.default.fetch('http://localhost/api/auth/get-session', {
-        headers,
-      })
+      const sessionResponse = await testAuth.handler(
+        new Request('http://localhost/api/auth/get-session', { headers }),
+      )
 
       expect(sessionResponse.status).toBe(200)
 
