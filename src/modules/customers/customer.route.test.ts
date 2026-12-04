@@ -6,7 +6,7 @@ import { eq } from 'drizzle-orm'
 import { describe, expect, it } from 'vitest'
 import { createAuth } from '../auth/auth'
 import { customers } from '../../db/schema'
-import { user as users } from '../../db/auth.schema'
+import { session as sessions, user as users } from '../../db/auth.schema'
 
 describe('GET /api/customers', () => {
   it('returns 401 when the user is not authenticated', async () => {
@@ -51,8 +51,9 @@ describe('GET /api/customers', () => {
         userId: user.id,
       })
 
-      const response = await exports.default.fetch('http://localhost/api/customers', { headers })
-
+      const response = await exports.default.fetch('http://localhost/api/customers', {
+        headers,
+      })
       expect(response.status).toBe(200)
 
       const body: { customers: (typeof customer)[] } = await response.json()
@@ -66,6 +67,14 @@ describe('GET /api/customers', () => {
           }),
         ]),
       )
+
+      await database.delete(sessions).where(eq(sessions.userId, user.id))
+
+      const revokedResponse = await exports.default.fetch('http://localhost/api/customers', {
+        headers,
+      })
+
+      expect(revokedResponse.status).toBe(401)
     } finally {
       await database.delete(customers).where(eq(customers.id, customer.id))
       await helpers.deleteUser(user.id)

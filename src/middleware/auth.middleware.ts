@@ -7,6 +7,9 @@ export const requireAuth = createMiddleware<AppEnv>(async (context, next) => {
 
   const session = await auth.api.getSession({
     headers: context.req.raw.headers,
+    query: {
+      disableCookieCache: true,
+    },
   })
 
   if (!session) {
