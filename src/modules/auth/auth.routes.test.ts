@@ -1,41 +1,36 @@
-import { env, exports } from 'cloudflare:workers'
 import { betterAuth } from 'better-auth'
-import { eq } from 'drizzle-orm'
 import { testUtils } from 'better-auth/plugins'
+import { eq } from 'drizzle-orm'
 import { describe, expect, it } from 'vitest'
-import { createAuth } from './auth'
-import { drizzle } from 'drizzle-orm/d1'
+import app from '../../index'
+import { database } from '../../db'
 import { session as sessions, user as users } from '../../db/auth.schema'
+import { createAuth } from './auth'
 
 describe('GET /api/me', () => {
   it('returns 401 when the user is not authenticated', async () => {
-    const response = await exports.default.fetch('http://localhost/api/me')
+    const response = await app.request('/api/me')
 
     expect(response.status).toBe(401)
   })
 
   it('exposes the Better Auth endpoint', async () => {
-    const response = await exports.default.fetch('http://localhost:8787/api/auth/ok')
+    const response = await app.request('/api/auth/ok')
 
     expect(response.status).toBe(200)
   })
 
-  it('returns 200 with the authenticated user', async () => {
-    const authContext = await createAuth(env).$context
-
+  it('returns the authenticated user', async () => {
+    const authContext = await createAuth().$context
     const testAuth = betterAuth({
       ...authContext.options,
       plugins: [testUtils()],
     })
-
     const helpers = (await testAuth.$context).test
-
     const user = helpers.createUser({
       name: 'Test User',
       email: 'test@example.com',
     })
-
-    const database = drizzle(env.DB)
 
     await database.insert(users).values(user)
 
@@ -43,10 +38,7 @@ describe('GET /api/me', () => {
       const headers = await helpers.getAuthHeaders({
         userId: user.id,
       })
-
-      const response = await exports.default.fetch('http://localhost/api/me', {
-        headers,
-      })
+      const response = await app.request('/api/me', { headers })
 
       expect(response.status).toBe(200)
 
@@ -59,9 +51,8 @@ describe('GET /api/me', () => {
     }
   })
 
-  it('rejects a session after its database record is deleted', async () => {
-    const authContext = await createAuth(env).$context
-
+  it('rejects a cached session after its database record is deleted', async () => {
+    const authContext = await createAuth().$context
     const testAuth = betterAuth({
       ...authContext.options,
       session: {
@@ -71,15 +62,11 @@ describe('GET /api/me', () => {
       },
       plugins: [testUtils()],
     })
-
     const helpers = (await testAuth.$context).test
-
     const user = helpers.createUser({
       name: 'Test User',
       email: 'revoked-session@example.com',
     })
-
-    const database = drizzle(env.DB)
 
     await database.insert(users).values(user)
 
@@ -87,7 +74,6 @@ describe('GET /api/me', () => {
       const headers = await helpers.getAuthHeaders({
         userId: user.id,
       })
-
       const sessionResponse = await testAuth.handler(
         new Request('http://localhost/api/auth/get-session', { headers }),
       )
@@ -109,7 +95,7 @@ describe('GET /api/me', () => {
           .join('; '),
       )
 
-      const authenticatedResponse = await exports.default.fetch('http://localhost/api/me', {
+      const authenticatedResponse = await app.request('/api/me', {
         headers: cachedHeaders,
       })
 
@@ -125,7 +111,7 @@ describe('GET /api/me', () => {
 
       await database.delete(sessions).where(eq(sessions.userId, user.id))
 
-      const response = await exports.default.fetch('http://localhost/api/me', {
+      const response = await app.request('/api/me', {
         headers: cachedHeaders,
       })
 

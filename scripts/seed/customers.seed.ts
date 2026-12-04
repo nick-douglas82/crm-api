@@ -5,7 +5,10 @@ import type { Database } from '../../src/db'
 const batchSize = 10
 
 export async function seedCustomers(database: Database): Promise<void> {
-  const existingCustomers = await database.select({ id: customers.id }).from(customers).limit(1)
+  const existingCustomers = await database
+    .select({ id: customers.id })
+    .from(customers)
+    .limit(1)
 
   if (existingCustomers.length > 0) {
     console.log('Customers already exist. Skipping.')
@@ -14,7 +17,7 @@ export async function seedCustomers(database: Database): Promise<void> {
 
   faker.seed(12345)
 
-  const timestamp = Math.floor(Date.now() / 1000)
+  const timestamp = new Date()
 
   const customerData = Array.from({ length: 50 }, () => ({
     name: faker.company.name(),

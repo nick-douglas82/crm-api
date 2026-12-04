@@ -1,7 +1,7 @@
-import { integer, sqliteTable, text } from 'drizzle-orm/sqlite-core'
 import { v7 as uuidv7 } from 'uuid'
+import { pgTable, text, timestamp } from 'drizzle-orm/pg-core'
 
-export const customers = sqliteTable('customers', {
+export const customers = pgTable('customers', {
   id: text('id')
     .primaryKey()
     .$defaultFn(() => uuidv7()),
@@ -9,6 +9,8 @@ export const customers = sqliteTable('customers', {
   email: text('email').notNull(),
   phone: text('phone').notNull(),
   address: text('address').notNull(),
-  createdAt: integer('created_at').notNull(),
-  updatedAt: integer('updated_at').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
 })
+
+export * from './auth.schema'

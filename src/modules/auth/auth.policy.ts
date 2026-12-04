@@ -1,7 +1,5 @@
-import { env } from 'cloudflare:workers'
-
-const ALLOWED_GITHUB_ACCOUNT_ID = env.ALLOWED_GITHUB_ACCOUNT
+import { environment } from '../../config/env'
 
 export function isAllowedGithubAccount(accountId: string): boolean {
-  return accountId === ALLOWED_GITHUB_ACCOUNT_ID
+  return accountId === environment.ALLOWED_GITHUB_ACCOUNT
 }

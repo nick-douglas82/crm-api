@@ -1,8 +1,12 @@
-import { drizzle } from 'drizzle-orm/d1'
+import { Pool } from 'pg'
+import { drizzle } from 'drizzle-orm/node-postgres'
+import { environment } from '../config/env'
 import * as schema from './schema'
 
-export function createDatabase(database: D1Database) {
-  return drizzle(database, { schema })
-}
+export const pool = new Pool({
+  connectionString: environment.DATABASE_URL,
+})
 
-export type Database = ReturnType<typeof createDatabase>
+export const database = drizzle(pool, { schema })
+
+export type Database = typeof database
