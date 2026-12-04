@@ -58,6 +58,7 @@ describe('GET /api/me', () => {
       await helpers.deleteUser(user.id)
     }
   })
+
   it('rejects a session after its database record is deleted', async () => {
     const authContext = await createAuth(env).$context
 
@@ -103,5 +104,4 @@ describe('GET /api/me', () => {
       await helpers.deleteUser(user.id)
     }
   })
-
 })
