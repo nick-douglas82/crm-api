@@ -9,14 +9,14 @@ export const requireAuth = createMiddleware<AppEnv>(async (context, next) => {
     headers: context.req.raw.headers,
     query: {
       disableCookieCache: true,
-  },
-})
+    },
+  })
 
   if (!session) {
     return context.json({ error: 'Unauthorized' }, 401)
-    }
+  }
 
   context.set('user', session.user)
 
   await next()
-  })
+})
