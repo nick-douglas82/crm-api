@@ -15,6 +15,11 @@ export function createAuth(environment: CloudflareBindings) {
     secret: environment.BETTER_AUTH_SECRET,
     baseURL: environment.BETTER_AUTH_URL,
     trustedOrigins: [environment.FRONTEND_URL],
+    session: {
+      cookieCache: {
+        enabled: false,
+      },
+    },
     emailAndPassword: {
       enabled: false,
     },
