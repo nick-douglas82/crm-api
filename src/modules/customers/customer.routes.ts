@@ -7,7 +7,7 @@ import { getCustomers } from './customers.service'
 
 const customersRoutes = new OpenAPIHono<AppEnv>()
 
-customersRoutes.use('*', requireAuth({ disableCookieCache: true }))
+customersRoutes.use('*', requireAuth)
 
 customersRoutes.openapi(getCustomersRoute, async (context) => {
   const database = createDatabase(context.env.DB)
