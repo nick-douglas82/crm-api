@@ -5,7 +5,7 @@ import { createAuth } from './auth'
 
 const authRoutes = new Hono<AppEnv>()
 
-authRoutes.get('/me', requireAuth, (context) => {
+authRoutes.get('/me', requireAuth({ disableCookieCache: true }), (context) => {
   return context.json({
     user: context.get('user'),
   })

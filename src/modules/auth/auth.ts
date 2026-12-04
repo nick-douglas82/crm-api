@@ -17,7 +17,7 @@ export function createAuth(environment: CloudflareBindings) {
     trustedOrigins: [environment.FRONTEND_URL],
     session: {
       cookieCache: {
-        enabled: false,
+        enabled: true,
       },
     },
     emailAndPassword: {

@@ -83,6 +83,33 @@ describe('GET /api/me', () => {
         userId: user.id,
       })
 
+      const sessionResponse = await exports.default.fetch('http://localhost/api/auth/get-session', {
+        headers,
+      })
+
+      expect(sessionResponse.status).toBe(200)
+
+      const sessionDataCookies = sessionResponse.headers
+        .getSetCookie()
+        .filter((cookie) => /session_data(?:\.\d+)?=/.test(cookie))
+        .map((cookie) => cookie.split(';', 1)[0])
+
+      expect(sessionDataCookies.length).toBeGreaterThan(0)
+
+      const cachedHeaders = new Headers(headers)
+      cachedHeaders.set(
+        'cookie',
+        [headers.get('cookie'), ...sessionDataCookies]
+          .filter((cookie): cookie is string => cookie !== null)
+          .join('; '),
+      )
+
+      const authenticatedResponse = await exports.default.fetch('http://localhost/api/me', {
+        headers: cachedHeaders,
+      })
+
+      expect(authenticatedResponse.status).toBe(200)
+
       const [session] = await database
         .select({ id: sessions.id })
         .from(sessions)
@@ -91,12 +118,10 @@ describe('GET /api/me', () => {
 
       expect(session).toBeDefined()
 
-      await database
-        .delete(sessions)
-        .where(eq(sessions.userId, user.id))
+      await database.delete(sessions).where(eq(sessions.userId, user.id))
 
       const response = await exports.default.fetch('http://localhost/api/me', {
-        headers,
+        headers: cachedHeaders,
       })
 
       expect(response.status).toBe(401)
