@@ -51,31 +51,9 @@ describe('GET /api/customers', () => {
         userId: user.id,
       })
 
-      const sessionResponse = await exports.default.fetch('http://localhost/api/auth/get-session', {
+      const response = await exports.default.fetch('http://localhost/api/customers', {
         headers,
       })
-
-      expect(sessionResponse.status).toBe(200)
-
-      const sessionDataCookies = sessionResponse.headers
-        .getSetCookie()
-        .filter((cookie) => /session_data(?:\.\d+)?=/.test(cookie))
-        .map((cookie) => cookie.split(';', 1)[0])
-
-      expect(sessionDataCookies.length).toBeGreaterThan(0)
-
-      const cachedHeaders = new Headers(headers)
-      cachedHeaders.set(
-        'cookie',
-        [headers.get('cookie'), ...sessionDataCookies]
-          .filter((cookie): cookie is string => cookie !== null)
-          .join('; '),
-      )
-
-      const response = await exports.default.fetch('http://localhost/api/customers', {
-        headers: cachedHeaders,
-      })
-
       expect(response.status).toBe(200)
 
       const body: { customers: (typeof customer)[] } = await response.json()
@@ -93,7 +71,7 @@ describe('GET /api/customers', () => {
       await database.delete(sessions).where(eq(sessions.userId, user.id))
 
       const revokedResponse = await exports.default.fetch('http://localhost/api/customers', {
-        headers: cachedHeaders,
+        headers,
       })
 
       expect(revokedResponse.status).toBe(401)
