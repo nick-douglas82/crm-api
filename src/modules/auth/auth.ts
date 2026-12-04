@@ -1,20 +1,24 @@
-import { betterAuth } from 'better-auth'
 import { drizzleAdapter } from '@better-auth/drizzle-adapter'
-import { drizzle } from 'drizzle-orm/d1'
+import { betterAuth } from 'better-auth'
 import * as schema from '../../db/auth.schema'
+import { database } from '../../db'
+import { environment } from '../../config/env'
 import { isAllowedGithubAccount } from './auth.policy'
 
-export function createAuth(environment: CloudflareBindings) {
-  const database = drizzle(environment.DB, { schema })
-
+export function createAuth() {
   return betterAuth({
     database: drizzleAdapter(database, {
-      provider: 'sqlite',
+      provider: 'pg',
       schema,
     }),
     secret: environment.BETTER_AUTH_SECRET,
     baseURL: environment.BETTER_AUTH_URL,
     trustedOrigins: [environment.FRONTEND_URL],
+    session: {
+      cookieCache: {
+        enabled: false,
+      },
+    },
     emailAndPassword: {
       enabled: false,
     },
@@ -24,18 +28,8 @@ export function createAuth(environment: CloudflareBindings) {
         clientSecret: environment.GITHUB_CLIENT_SECRET,
       },
     },
-    advanced: {
-      ipAddress: {
-        ipAddressHeaders: ['cf-connecting-ip'],
-      },
-    },
     user: {
       validateUserInfo: ({ source }) => {
-        console.log('GitHub identity:', {
-          provider: source.oauth?.providerId,
-          accountId: source.oauth?.profile?.id,
-        })
-
         const githubAccountId = source.oauth?.profile?.id
 
         if (

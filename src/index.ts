@@ -1,5 +1,6 @@
 import { OpenAPIHono } from '@hono/zod-openapi'
 import { cors } from 'hono/cors'
+import { environment } from './config/env'
 import authRoutes from './modules/auth/auth.routes'
 import customersRoutes from './modules/customers/customer.routes'
 import healthRoutes from './modules/health/health.routes'
@@ -10,7 +11,7 @@ const app = new OpenAPIHono<AppEnv>()
 app.use(
   '/api/*',
   cors({
-    origin: (_origin, context) => context.env.FRONTEND_URL,
+    origin: environment.FRONTEND_URL,
     credentials: true,
   }),
 )

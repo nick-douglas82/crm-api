@@ -6,8 +6,8 @@ export const CustomerSchema = z.object({
   email: z.email(),
   phone: z.string(),
   address: z.string(),
-  createdAt: z.number().int(),
-  updatedAt: z.number().int(),
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime(),
 })
 
 export const CustomersResponseSchema = z.object({

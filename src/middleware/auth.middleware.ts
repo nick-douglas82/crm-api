@@ -3,9 +3,7 @@ import { createAuth } from '../modules/auth/auth'
 import type { AppEnv } from '../types/app-env'
 
 export const requireAuth = createMiddleware<AppEnv>(async (context, next) => {
-  const auth = createAuth(context.env)
-
-  const session = await auth.api.getSession({
+  const session = await createAuth().api.getSession({
     headers: context.req.raw.headers,
     query: {
       disableCookieCache: true,

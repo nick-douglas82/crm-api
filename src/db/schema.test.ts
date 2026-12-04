@@ -1,13 +1,12 @@
-import { env } from 'cloudflare:workers'
-import { drizzle } from 'drizzle-orm/d1'
+import { sql } from 'drizzle-orm'
 import { describe, expect, it } from 'vitest'
-import { customers } from './schema'
+import { database } from './index'
 
 describe('Database', () => {
-  it('can query the customers table', async () => {
-    const database = drizzle(env.DB)
-    const result = await database.select().from(customers)
+  it('can query PostgreSQL', async () => {
+    const result = await database.execute(sql`select 1 as connected`)
 
-    expect(result).toEqual([])
+    expect(result.rows).toHaveLength(1)
+    expect(result.rows[0]).toMatchObject({ connected: 1 })
   })
 })

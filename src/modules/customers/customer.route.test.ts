@@ -1,32 +1,27 @@
-import { env, exports } from 'cloudflare:workers'
 import { betterAuth } from 'better-auth'
 import { testUtils } from 'better-auth/plugins'
-import { drizzle } from 'drizzle-orm/d1'
 import { eq } from 'drizzle-orm'
 import { describe, expect, it } from 'vitest'
-import { createAuth } from '../auth/auth'
-import { customers } from '../../db/schema'
+import app from '../../index'
+import { database } from '../../db'
 import { session as sessions, user as users } from '../../db/auth.schema'
+import { customers } from '../../db/schema'
+import { createAuth } from '../auth/auth'
 
 describe('GET /api/customers', () => {
   it('returns 401 when the user is not authenticated', async () => {
-    const response = await exports.default.fetch('http://localhost/api/customers')
+    const response = await app.request('/api/customers')
 
     expect(response.status).toBe(401)
   })
 
-  it('returns customers when the user is authenticated', async () => {
-    const database = drizzle(env.DB)
-
-    const authContext = await createAuth(env).$context
-
+  it('returns customers to an authenticated user and rejects a revoked session', async () => {
+    const authContext = await createAuth().$context
     const testAuth = betterAuth({
       ...authContext.options,
       plugins: [testUtils()],
     })
-
     const helpers = (await testAuth.$context).test
-
     const user = helpers.createUser({
       name: 'Test User',
       email: 'customers-test@example.com',
@@ -41,8 +36,8 @@ describe('GET /api/customers', () => {
         email: 'contact@acme.example',
         phone: '01234567890',
         address: '123 Test Street',
-        createdAt: Math.floor(Date.now() / 1000),
-        updatedAt: Math.floor(Date.now() / 1000),
+        createdAt: new Date(),
+        updatedAt: new Date(),
       })
       .returning()
 
@@ -50,10 +45,8 @@ describe('GET /api/customers', () => {
       const headers = await helpers.getAuthHeaders({
         userId: user.id,
       })
+      const response = await app.request('/api/customers', { headers })
 
-      const response = await exports.default.fetch('http://localhost/api/customers', {
-        headers,
-      })
       expect(response.status).toBe(200)
 
       const body: { customers: (typeof customer)[] } = await response.json()
@@ -70,7 +63,7 @@ describe('GET /api/customers', () => {
 
       await database.delete(sessions).where(eq(sessions.userId, user.id))
 
-      const revokedResponse = await exports.default.fetch('http://localhost/api/customers', {
+      const revokedResponse = await app.request('/api/customers', {
         headers,
       })
 

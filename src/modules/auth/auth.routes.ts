@@ -11,6 +11,6 @@ authRoutes.get('/me', requireAuth, (context) => {
   })
 })
 
-authRoutes.all('/auth/*', (context) => createAuth(context.env).handler(context.req.raw))
+authRoutes.all('/auth/*', (context) => createAuth().handler(context.req.raw))
 
 export default authRoutes
