@@ -22,6 +22,13 @@
       "when": 1795612920960,
       "tag": "0002_far_mojo",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1796378020425,
+      "tag": "0003_needy_microchip",
+      "breakpoints": true
     }
   ]
 }
