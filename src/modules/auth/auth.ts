@@ -20,7 +20,8 @@ export function createAuth() {
       },
     },
     emailAndPassword: {
-      enabled: false,
+      enabled: true,
+      disableSignUp: true,
     },
     socialProviders: {
       github: {
