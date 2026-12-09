@@ -4,7 +4,7 @@ import tseslint from 'typescript-eslint'
 
 export default tseslint.config(
   {
-    ignores: ['node_modules/**', '.wrangler/**', 'worker-configuration.d.ts'],
+    ignores: ['node_modules/**', 'dist/**', 'coverage/**', 'drizzle/**'],
   },
   eslint.configs.recommended,
   ...tseslint.configs.recommended,

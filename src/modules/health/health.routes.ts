@@ -1,14 +1,16 @@
+import { sql } from 'drizzle-orm'
 import { Hono } from 'hono'
-import { createDatabase } from '../../db'
-import { customers } from '../../db/schema'
+import { database } from '../../db'
 
-const healthRoutes = new Hono<{ Bindings: CloudflareBindings }>()
+const healthRoutes = new Hono()
 
-healthRoutes.get('/db-check', async (context) => {
-  const database = createDatabase(context.env.DB)
-  const result = await database.select().from(customers)
+healthRoutes.get('/health', async (context) => {
+  await database.execute(sql`select 1`)
 
-  return context.json({ connected: true, customers: result })
+  return context.json({
+    status: 'ok',
+    database: 'connected',
+  })
 })
 
 export default healthRoutes
